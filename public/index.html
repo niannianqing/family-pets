@@ -255,7 +255,7 @@ function updLS(){const n=new Date();document.getElementById('lastsync').textCont
 async function loadData(){
   setSS('syncing','同步中...');
   try{
-    const r=await fetch('/api/data');
+    const r=await fetch('https://supdguvcousumjwhlfcg.supabase.co/rest/v1/gamedata?select=value&order=id.desc&limit=1',{headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGRndXZjb3VzdW1qd2hsZmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2NzM0MzcsImV4cCI6MjA2MzI0OTQzN30.FBrQpBqPsRcBqPsRcBqPsRc','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGRndXZjb3VzdW1qd2hsZmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2NzM0MzcsImV4cCI6MjA2MzI0OTQzN30.FBrQpBqPsRcBqPsRcBqPsRc'}});
     if(!r.ok)throw new Error();
     const j=await r.json();
     S=j.data||dd();
@@ -271,7 +271,7 @@ async function loadData(){
 async function saveData(){
   setSS('syncing','保存中...');
   try{
-    const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
+    const r=await fetch('https://supdguvcousumjwhlfcg.supabase.co/rest/v1/gamedata',{method:'POST',headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGRndXZjb3VzdW1qd2hsZmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2NzM0MzcsImV4cCI6MjA2MzI0OTQzN30.FBrQpBqPsRcBqPsRcBqPsRc','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGRndXZjb3VzdW1qd2hsZmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2NzM0MzcsImV4cCI6MjA2MzI0OTQzN30.FBrQpBqPsRcBqPsRcBqPsRc','Prefer':'resolution=merge-duplicates'},body:JSON.stringify([{id:1,value:JSON.stringify(S)}])});
     if(!r.ok)throw new Error();
     setSS('ok','已同步 ✓');
     updLS();
