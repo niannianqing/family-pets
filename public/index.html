@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="幻兽学院">
+<title>🏰 家庭幻兽学院</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0c1a;--bg2:#1a1530;--bg3:#231d40;--card:#1e1838;--card2:#2a2350;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);--text:#f0eaff;--text2:#a09abd;--text3:#6b6490;--accent:#7c6dfa;--accent2:#a78bfa;--green:#34d399;--red:#f87171;--yellow:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;overflow-x:hidden}
+body{padding-bottom:80px}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s)}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:.8;transform:scale(1.3)}}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 16px}
+.header{text-align:center;padding:24px 0 16px}
+.header h1{font-family:'ZCOOL XiaoWei',serif;font-size:26px;background:linear-gradient(135deg,#a78bfa,#7c6dfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px}
+.header p{font-size:12px;color:var(--text3);margin-top:6px;letter-spacing:1px}
+.sync-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:12px}
+.sync-status{display:flex;align-items:center;gap:6px;color:var(--text2)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0}
+.sync-dot.syncing{background:var(--yellow);animation:spin2 1s linear infinite}
+.sync-dot.error{background:var(--red);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.sync-btn{color:var(--accent2);cursor:pointer;font-size:12px;border:none;background:none;padding:2px 8px;border-radius:6px}
+.admin-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.admin-badge{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);cursor:pointer;transition:.2s;background:var(--card)}
+.admin-badge.on{border-color:var(--green);color:var(--green);background:rgba(52,211,153,0.1)}
+.admin-badge.off{color:var(--text3)}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(15,12,26,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:.2s}
+.nav-item .ni{font-size:22px;transition:.2s}
+.nav-item .nl{font-size:10px;color:var(--text3);transition:.2s}
+.nav-item.active .nl{color:var(--accent2)}
+.nav-item.active .ni{transform:scale(1.15)}
+.section{display:none}.section.active{display:block}
+.pets-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.pet-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px 12px;cursor:pointer;transition:.25s;position:relative;overflow:hidden;text-align:center}
+.pet-card.selected{border-color:var(--accent);background:var(--card2)}
+.pet-card:active{transform:scale(0.96)}
+.pg{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;filter:blur(30px);opacity:.35}
+.pew{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;z-index:1}
+.pn{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px}
+.pt{font-size:11px;margin-bottom:6px}
+.po{font-size:11px;color:var(--text3);margin-bottom:8px}
+.lvb{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;background:rgba(251,191,36,0.15);color:var(--yellow);border:1px solid rgba(251,191,36,0.3)}
+.xpt{background:rgba(255,255,255,0.08);border-radius:4px;height:5px;overflow:hidden}
+.xpf{height:100%;border-radius:4px;transition:width .5s}
+.xpl{font-size:10px;color:var(--text3);text-align:center;margin-top:5px}
+.pb{font-size:20px;font-weight:700;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:12px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text2)}
+.dh{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.da{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0}
+.dn{font-family:'ZCOOL XiaoWei',serif;font-size:22px;color:var(--text)}
+.ds{font-size:12px;color:var(--text2);margin-top:2px}
+.dp{font-size:30px;font-weight:700;margin-top:6px}
+.sr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.sc{background:var(--bg3);border-radius:12px;padding:10px 6px;text-align:center}
+.sv{font-size:20px;font-weight:700}
+.sl{font-size:10px;color:var(--text3);margin-top:2px}
+.stl{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--text2)}
+.bc{font-size:10px;padding:3px 10px;border-radius:10px;font-weight:500}
+.bci{background:rgba(124,109,250,0.15);color:var(--accent2);border:1px solid rgba(124,109,250,0.3)}
+.bcs{background:rgba(251,191,36,0.12);color:var(--yellow);border:1px solid rgba(251,191,36,0.25)}
+.bcn{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.25)}
+.lh{font-size:10px;color:var(--text3);margin-left:auto}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tb{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;font-size:12px;color:var(--text);transition:.2s;gap:4px;text-align:left;width:100%}
+.tb:active{transform:scale(0.95);opacity:.8}
+.tb.sp{border-style:dashed;border-color:rgba(251,191,36,0.3)}
+.tl{flex:1;line-height:1.3}
+.tp{font-weight:700;white-space:nowrap;font-size:13px}
+.tp.p{color:var(--green)}.tp.n{color:var(--red)}
+.dv{height:1px;background:var(--border);margin:12px 0}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.li:last-child{border-bottom:none}
+.lt{flex:1;color:var(--text2)}
+.lp{font-weight:700;font-size:13px}
+.ltime{color:var(--text3);font-size:11px;margin-left:auto}
+.ri{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:10px}
+.ra{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.rinfo{flex:1}
+.rn{font-size:14px;font-weight:700}
+.rs{font-size:11px;color:var(--text3);margin-top:2px}
+.rp{font-size:22px;font-weight:700}
+.ri:nth-child(1){border-color:rgba(251,191,36,0.4);background:rgba(251,191,36,0.05)}
+.ri:nth-child(2){border-color:rgba(160,163,175,0.35)}
+.ri:nth-child(3){border-color:rgba(180,120,80,0.35)}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;transition:.2s}
+.mc:active:not(.lk){transform:scale(0.95)}
+.mc.lk{opacity:.35;cursor:not-allowed}
+.mc:not(.lk):hover{border-color:var(--accent)}
+.me{font-size:36px;margin-bottom:6px}
+.mn{font-size:13px;font-weight:700;margin-bottom:4px}
+.mco{font-size:11px;color:var(--text3)}
+.mw{font-size:11px;color:var(--green);font-weight:500;margin-top:2px}
+.mlr{font-size:10px;color:var(--red);margin-top:3px}
+.mc2{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px}
+.mc2 h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.fr{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.inp{flex:1;min-width:80px;padding:9px 12px;font-size:13px;border:1px solid var(--border2);border-radius:10px;background:var(--bg3);color:var(--text);font-family:inherit}
+.inp:focus{outline:none;border-color:var(--accent)}
+.inp::placeholder{color:var(--text3)}
+.btn{padding:9px 16px;font-size:13px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;color:var(--text);white-space:nowrap;font-family:inherit;transition:.2s}
+.btn:active{transform:scale(0.96)}
+.btn.pr{background:var(--accent);border-color:var(--accent);color:#fff}
+.trow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.trow:last-child{border-bottom:none}
+.trn{flex:1;color:var(--text2)}
+.trp{font-weight:700;min-width:40px}
+.db{background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:2px 6px;opacity:.7;line-height:1}
+.db:hover{opacity:1}
+.et{font-size:12px;color:var(--text3);padding:8px 0}
+.ls{text-align:center;padding:40px 20px}
+.ls .lic{font-size:52px;margin-bottom:16px;filter:drop-shadow(0 0 20px rgba(124,109,250,.5))}
+.ls h3{font-family:'ZCOOL XiaoWei',serif;font-size:20px;margin-bottom:8px}
+.ls p{font-size:13px;color:var(--text3);margin-bottom:24px}
+.mm{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+.mm.show{display:flex}
+.modal{background:var(--card2);border:1px solid var(--border2);border-radius:24px;padding:28px 24px;width:100%;max-width:300px}
+.modal h3{font-family:'ZCOOL XiaoWei',serif;font-size:20px;text-align:center;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--text2);text-align:center;margin-bottom:18px}
+.modal .inp{width:100%;text-align:center;font-size:22px;letter-spacing:8px;margin-bottom:10px}
+.merr{font-size:12px;color:var(--red);text-align:center;margin-bottom:10px;display:none}
+.mbtns{display:flex;gap:10px}
+.mbtns .btn{flex:1;text-align:center}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:12px 22px;border-radius:14px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:300;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.evb{background:linear-gradient(135deg,rgba(124,109,250,.2),rgba(167,139,250,.15));border:1px solid rgba(167,139,250,.4);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--accent2);text-align:center;margin-bottom:12px}
+select.inp option{background:var(--bg2)}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="app">
+  <div class="header">
+    <h1>🏰 家庭幻兽学院</h1>
+    <p>青青 · 念念 · 爸爸 · 妈妈</p>
+  </div>
+  <div class="sync-bar">
+    <div class="sync-status">
+      <div class="sync-dot syncing" id="sdot"></div>
+      <span id="stxt">连接中...</span>
+    </div>
+    <button class="sync-btn" onclick="loadData()">🔄 刷新</button>
+  </div>
+  <div class="admin-bar">
+    <div class="admin-badge off" id="abadge" onclick="toggleAdmin()">
+      <span id="aicon">🔒</span><span id="alabel">家长未登录</span>
+    </div>
+    <div style="font-size:12px;color:var(--text3)" id="lastsync"></div>
+  </div>
+  <div id="tab-pets" class="section active">
+    <div class="pets-grid" id="pgrid"></div>
+    <div id="pdetail"></div>
+  </div>
+  <div id="tab-rank" class="section"><div id="rlist"></div></div>
+  <div id="tab-battle" class="section">
+    <div class="card" style="margin-bottom:12px">
+      <h3>⚔️ 选择出战宠物</h3>
+      <div class="pets-grid" id="bselect" style="margin-bottom:0"></div>
+    </div>
+    <div class="card">
+      <h3>👹 挑战怪物 <span style="font-size:11px;color:var(--text3);font-weight:400">🔒需家长验证</span></h3>
+      <div class="mg" id="mgrid"></div>
+    </div>
+  </div>
+  <div id="tab-manage" class="section">
+    <div id="mlocked">
+      <div class="ls">
+        <div class="lic">🔐</div>
+        <h3>管理员专区</h3>
+        <p>需要家长密码才能进入</p>
+        <button class="btn pr" onclick="requireAdmin(openManage)">登录管理员</button>
+      </div>
+    </div>
+    <div id="mcontent" style="display:none">
+      <div class="mc2">
+        <h3>⚙️ 系统设置</h3>
+        <div class="fr">
+          <input class="inp" id="npwd" type="password" placeholder="修改密码（至少4位）" maxlength="12">
+          <button class="btn" onclick="changePwd()">修改</button>
+        </div>
+        <button class="btn" onclick="adminLogout()" style="width:100%;text-align:center;color:var(--red);margin-top:4px">退出管理员</button>
+      </div>
+      <div class="mc2">
+        <h3>📌 核心任务</h3>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:10px">长期有效，全家共用。负数为扣分。</p>
+        <div class="fr">
+          <input class="inp" id="cname" placeholder="任务名称">
+          <input class="inp" id="cpts" type="number" placeholder="分值" style="max-width:80px">
+          <button class="btn pr" onclick="addCore()">+</button>
+        </div>
+        <div id="clist"></div>
+      </div>
+      <div class="mc2">
+        <h3>⭐ 今日特殊任务</h3>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:10px">临时奖惩，用完手动删除。</p>
+        <div class="fr">
+          <select class="inp" id="smem">
+            <option value="">全体</option>
+            <option value="青青">青青</option>
+            <option value="念念">念念</option>
+            <option value="爸爸">爸爸</option>
+            <option value="妈妈">妈妈</option>
+          </select>
+          <input class="inp" id="sname" placeholder="任务描述">
+          <input class="inp" id="spts" type="number" placeholder="分值" style="max-width:70px">
+          <button class="btn pr" onclick="addSpecial()">+</button>
+        </div>
+        <div id="slist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<nav class="nav">
+  <div class="nav-item active" onclick="showTab('pets')" id="nav-pets"><span class="ni">🐾</span><span class="nl">宠物</span></div>
+  <div class="nav-item" onclick="showTab('rank')" id="nav-rank"><span class="ni">🏆</span><span class="nl">排行</span></div>
+  <div class="nav-item" onclick="showTab('battle')" id="nav-battle"><span class="ni">⚔️</span><span class="nl">打怪</span></div>
+  <div class="nav-item" onclick="showTab('manage')" id="nav-manage"><span class="ni">⚙️</span><span class="nl">管理</span></div>
+</nav>
+<div class="mm" id="modalmask">
+  <div class="modal">
+    <h3>🔐 家长验证</h3>
+    <p>请输入家长密码</p>
+    <input class="inp" type="password" id="mpwd" placeholder="••••" maxlength="12">
+    <div class="merr" id="merr">密码错误，请重试</div>
+    <div class="mbtns">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn pr" onclick="submitModal()">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const XPL=20;
+const PD={'波斯猫':{e:'🐱',c:'#f472b6',b:'rgba(244,114,182,0.15)'},'机甲龙':{e:'🤖',c:'#60a5fa',b:'rgba(96,165,250,0.15)'},'霸王龙':{e:'🦖',c:'#34d399',b:'rgba(52,211,153,0.15)'},'火焰兔':{e:'🐰',c:'#fb923c',b:'rgba(251,146,60,0.15)'}};
+const MONS=[{id:1,n:'小鬼',e:'👺',cost:5,rew:9,ml:1,d:'新手挑战'},{id:2,n:'骷髅兵',e:'💀',cost:10,rew:18,ml:3,d:'需3级'},{id:3,n:'火焰魔',e:'🔥',cost:20,rew:36,ml:6,d:'需6级'},{id:4,n:'冰霜巨人',e:'🧊',cost:40,rew:72,ml:10,d:'需10级'},{id:5,n:'暗黑龙王',e:'🐲',cost:80,rew:144,ml:15,d:'终极BOSS'}];
+let S=null,adminOn=false,pcb=null,parg=null;
+function dd(){return{adminPwd:'1234',members:[{id:1,name:'青青',petType:'波斯猫',pts:0,log:[]},{id:2,name:'念念',petType:'机甲龙',pts:0,log:[]},{id:3,name:'爸爸',petType:'霸王龙',pts:0,log:[]},{id:4,name:'妈妈',petType:'火焰兔',pts:0,log:[]}],coreTasks:[{id:1,name:'完成今日作业',pts:1},{id:2,name:'主动做家务',pts:1},{id:3,name:'早睡早起',pts:1},{id:4,name:'认真锻炼',pts:1},{id:5,name:'阅读30分钟',pts:1},{id:6,name:'不挑食吃蔬菜',pts:1},{id:7,name:'违反规则',pts:-1},{id:8,name:'屡教不改',pts:-3}],specialTasks:[],selMember:1,selBattle:1};}
+function lv(p){return Math.max(1,Math.floor(Math.max(0,p)/XPL)+1);}
+function xp(p){return Math.max(0,p%XPL);}
+function pd(m){return PD[m.petType]||{e:'🐾',c:'#a78bfa',b:'rgba(167,139,250,0.15)'};}
+function nts(){const n=new Date();return n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function setSS(s,t){const d=document.getElementById('sdot');const x=document.getElementById('stxt');d.className='sync-dot'+(s==='syncing'?' syncing':s==='error'?' error':'');x.textContent=t;}
+function updLS(){const n=new Date();document.getElementById('lastsync').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')+' 同步';}
+async function loadData(){
+  setSS('syncing','同步中...');
+  try{
+    const r=await fetch('/api/data');
+    if(!r.ok)throw new Error();
+    const j=await r.json();
+    S=j.data||dd();
+    setSS('ok','已同步 ✓');
+    updLS();
+    render();
+  }catch(e){
+    if(!S){S=dd();}
+    setSS('error','同步失败，使用本地');
+    render();
+  }
+}
+async function saveData(){
+  setSS('syncing','保存中...');
+  try{
+    const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
+    if(!r.ok)throw new Error();
+    setSS('ok','已同步 ✓');
+    updLS();
+  }catch(e){setSS('error','保存失败');}
+}
+function toggleAdmin(){if(adminOn)adminLogout();else requireAdmin(()=>{});}
+function requireAdmin(cb,arg){if(adminOn){cb(arg);return;}pcb=cb;parg=arg;document.getElementById('mpwd').value='';document.getElementById('merr').style.display='none';document.getElementById('modalmask').classList.add('show');setTimeout(()=>document.getElementById('mpwd').focus(),100);}
+function submitModal(){if(document.getElementById('mpwd').value===S.adminPwd){document.getElementById('modalmask').classList.remove('show');adminOn=true;updAB();if(pcb){pcb(parg);pcb=null;parg=null;}}else{document.getElementById('merr').style.display='block';document.getElementById('mpwd').value='';document.getElementById('mpwd').focus();}}
+function closeModal(){document.getElementById('modalmask').classList.remove('show');pcb=null;parg=null;}
+document.getElementById('mpwd').addEventListener('keydown',e=>{if(e.key==='Enter')submitModal();});
+function updAB(){const b=document.getElementById('abadge');const i=document.getElementById('aicon');const l=document.getElementById('alabel');if(adminOn){b.className='admin-badge on';i.textContent='🛡️';l.textContent='家长已登录';}else{b.className='admin-badge off';i.textContent='🔒';l.textContent='家长未登录';}}
+function adminLogout(){adminOn=false;updAB();document.getElementById('mcontent').style.display='none';document.getElementById('mlocked').style.display='block';toast('已退出管理员模式');}
+function openManage(){document.getElementById('mlocked').style.display='none';document.getElementById('mcontent').style.display='block';renderManage();}
+function changePwd(){const p=document.getElementById('npwd').value.trim();if(!p||p.length<4){toast('密码至少4位');return;}S.adminPwd=p;saveData();document.getElementById('npwd').value='';toast('✅ 密码已修改');}
+function showTab(tab){['pets','rank','battle','manage'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('nav-'+t).classList.toggle('active',t===tab);});render();}
+function render(){if(!S)return;renderPets();renderRank();renderBattle();if(adminOn)renderManage();}
+function renderPets(){
+  const g=document.getElementById('pgrid');
+  g.innerHTML=S.members.map(m=>{
+    const d=pd(m),l=lv(m.pts),x=xp(m.pts),pct=Math.round(x/XPL*100);
+    return \`<div class="pet-card\${S.selMember===m.id?' selected':''}" onclick="selPet(\${m.id})">
+      <div class="lvb">Lv.\${l}</div>
+      <div class="pg" style="background:\${d.c}"></div>
+      <div class="pew" style="background:\${d.b}">\${d.e}</div>
+      <div class="pn">\${m.petType}</div>
+      <div class="pt" style="color:\${d.c}">\${m.name}的宠物</div>
+      <div class="pb" style="color:\${d.c}">\${m.pts}<span style="font-size:11px;font-weight:400;color:var(--text3)">分</span></div>
+      <div class="xpt"><div class="xpf" style="width:\${pct}%;background:\${d.c}"></div></div>
+      <div class="xpl">\${x}/\${XPL} XP</div>
+    </div>\`;
+  }).join('');
+  renderDetail();
+}
+function selPet(id){S.selMember=id;saveData();renderPets();}
+function renderDetail(){
+  const area=document.getElementById('pdetail');
+  const m=S.members.find(x=>x.id===S.selMember);
+  if(!m){area.innerHTML='';return;}
+  const d=pd(m),l=lv(m.pts),x=xp(m.pts),pct=Math.round(x/XPL*100);
+  const wins=m.log.filter(l=>l.pts>0).length;
+  const msp=S.specialTasks.filter(t=>!t.member||t.member===m.name);
+  const cp=S.coreTasks.filter(t=>t.pts>0);
+  const cm=S.coreTasks.filter(t=>t.pts<0);
+  const sp=msp.filter(t=>t.pts>0);
+  const sm=msp.filter(t=>t.pts<0);
+  const lk=adminOn?'':\`<span class="lh">🔒验证</span>\`;
+  area.innerHTML=\`
+    \${x>=XPL-2&&l>1?\`<div class="evb">✨ \${m.petType} 快要升级了！</div>\`:''}
+    <div class="card">
+      <div class="dh">
+        <div class="da" style="background:\${d.b}">\${d.e}</div>
+        <div style="flex:1">
+          <div class="dn">\${m.petType}</div>
+          <div class="ds">\${m.name}的宠物 · <span style="color:\${d.c}">Lv.\${l}</span></div>
+          <div class="dp" style="color:\${d.c}">\${m.pts}<span style="font-size:15px;font-weight:400;color:var(--text3)"> 积分</span></div>
+          <div style="margin-top:8px"><div class="xpt"><div class="xpf" style="width:\${pct}%;background:\${d.c}"></div></div><div class="xpl" style="text-align:left">升级进度 \${x}/\${XPL}</div></div>
+        </div>
+      </div>
+      <div class="sr">
+        <div class="sc"><div class="sv" style="color:\${d.c}">\${l}</div><div class="sl">等级</div></div>
+        <div class="sc"><div class="sv" style="color:var(--green)">\${wins}</div><div class="sl">获奖励</div></div>
+        <div class="sc"><div class="sv">\${m.log.length}</div><div class="sl">历史</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stl"><span class="bc bci">📌 核心</span>加分任务\${lk}</div>
+      <div class="tg">\${cp.map(t=>\`<button class="tb" onclick="requireAdmin(doTask,[\${m.id},\${t.id},'c'])"><span class="tl">\${t.name}</span><span class="tp p">+\${t.pts}</span></button>\`).join('')}</div>
+      \${sp.length?\`<div class="dv"></div><div class="stl"><span class="bc bcs">⭐ 特殊</span>\${lk}</div><div class="tg">\${sp.map(t=>\`<button class="tb sp" onclick="requireAdmin(doTask,[\${m.id},\${t.id},'s'])"><span class="tl">\${t.name}</span><span class="tp p">+\${t.pts}</span></button>\`).join('')}</div>\`:''}
+      <div class="dv"></div>
+      <div class="stl"><span class="bc bcn">⚠️ 扣分</span>\${lk}</div>
+      <div class="tg">
+        \${cm.map(t=>\`<button class="tb" onclick="requireAdmin(doTask,[\${m.id},\${t.id},'c'])"><span class="tl">\${t.name}</span><span class="tp n">\${t.pts}</span></button>\`).join('')}
+        \${sm.map(t=>\`<button class="tb sp" onclick="requireAdmin(doTask,[\${m.id},\${t.id},'s'])"><span class="tl">\${t.name}</span><span class="tp n">\${t.pts}</span></button>\`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3>📖 最近记录</h3>
+      \${m.log.slice(-10).reverse().map(l=>\`<div class="li"><span>\${l.pts>0?'✅':'❌'}</span><span class="lt">\${l.task}</span><span class="lp" style="color:\${l.pts>0?'var(--green)':'var(--red)'}">\${l.pts>0?'+':''}\${l.pts}</span><span class="ltime">\${l.time}</span></div>\`).join('')||'<div style="font-size:13px;color:var(--text3)">暂无记录，快去完成任务吧！</div>'}
+    </div>\`;
+}
+function doTask(args){
+  const[mid,tid,type]=args;
+  const m=S.members.find(x=>x.id===mid);
+  const t=type==='c'?S.coreTasks.find(x=>x.id===tid):S.specialTasks.find(x=>x.id===tid);
+  if(!m||!t)return;
+  const pl=lv(m.pts);
+  m.pts=Math.max(0,m.pts+t.pts);
+  m.log.push({task:t.name,pts:t.pts,time:nts()});
+  saveData();
+  const d=pd(m),nl=lv(m.pts);
+  if(nl>pl)toast(\`🎉 \${m.petType} 升级！达到 Lv.\${nl}！\`);
+  else if(t.pts>0)toast(\`+\${t.pts} 积分！\${d.e} \${m.petType} 很开心！\`);
+  else toast(\`\${t.pts} 积分... \${d.e} \${m.petType} 有点委屈\`);
+  render();
+}
+function renderRank(){
+  const sorted=[...S.members].sort((a,b)=>b.pts-a.pts);
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('rlist').innerHTML=sorted.map((m,i)=>{
+    const d=pd(m),l=lv(m.pts);
+    return \`<div class="ri"><div style="font-size:22px;width:28px;text-align:center">\${medals[i]||i+1}</div><div class="ra" style="background:\${d.b}">\${d.e}</div><div class="rinfo"><div class="rn" style="color:\${d.c}">\${m.petType}</div><div class="rs">\${m.name}的宠物 · Lv.\${l}</div></div><div class="rp" style="color:\${d.c}">\${m.pts}</div></div>\`;
+  }).join('');
+}
+function renderBattle(){
+  document.getElementById('bselect').innerHTML=S.members.map(m=>{
+    const d=pd(m),l=lv(m.pts);
+    return \`<div class="pet-card\${S.selBattle===m.id?' selected':''}" onclick="selBattle(\${m.id})">
+      <div class="lvb">Lv.\${l}</div><div class="pg" style="background:\${d.c}"></div>
+      <div class="pew" style="background:\${d.b}">\${d.e}</div>
+      <div class="pn">\${m.petType}</div><div class="pt" style="color:\${d.c}">\${m.name}</div>
+      <div class="xpl">\${m.pts}积分</div>
+    </div>\`;
+  }).join('');
+  const fi=S.members.find(x=>x.id===S.selBattle)||S.members[0];
+  const fl=lv(fi.pts);
+  document.getElementById('mgrid').innerHTML=MONS.map(mo=>{
+    const lk=fl<mo.ml||fi.pts<mo.cost;
+    const r=fl<mo.ml?\`需\${mo.ml}级\`:fi.pts<mo.cost?'积分不足':'';
+    return \`<div class="mc\${lk?' lk':''}" onclick="\${lk?'':' requireAdmin(fight,'+mo.id+')'}">
+      <div class="me">\${mo.e}</div><div class="mn">\${mo.n}</div>
+      <div class="mco">消耗\${mo.cost}分·\${mo.d}</div>
+      <div class="mw">胜利+\${mo.rew}分</div>
+      \${r?\`<div class="mlr">\${r}</div>\`:''}
+    </div>\`;
+  }).join('');
+}
+function selBattle(id){S.selBattle=id;saveData();renderBattle();}
+function fight(id){
+  const mo=MONS.find(x=>x.id===id);
+  const fi=S.members.find(x=>x.id===S.selBattle);
+  if(!mo||!fi)return;
+  const fl=lv(fi.pts);
+  if(fl<mo.ml||fi.pts<mo.cost)return;
+  const wr=Math.min(0.85,0.4+(fl-mo.ml)*0.08);
+  const won=Math.random()<wr;
+  const d=pd(fi);
+  if(won){fi.pts+=mo.rew-mo.cost;fi.log.push({task:\`⚔️ 击败\${mo.n}\`,pts:mo.rew-mo.cost,time:nts()});toast(\`🎉 \${d.e} 击败\${mo.n}！+\${mo.rew-mo.cost}分！\`);}
+  else{fi.pts=Math.max(0,fi.pts-mo.cost);fi.log.push({task:\`💔 挑战\${mo.n}失败\`,pts:-mo.cost,time:nts()});toast(\`😢 \${d.e} 失败了，-\${mo.cost}分...\`);}
+  saveData();render();
+}
+function renderManage(){
+  const cl=document.getElementById('clist');if(!cl)return;
+  cl.innerHTML=S.coreTasks.map(t=>\`<div class="trow"><span class="trn">\${t.name}</span><span class="trp" style="color:\${t.pts>0?'var(--green)':'var(--red)'}">\${t.pts>0?'+':''}\${t.pts}</span><button class="db" onclick="delCore(\${t.id})">×</button></div>\`).join('')||'<div class="et">暂无核心任务</div>';
+  document.getElementById('slist').innerHTML=S.specialTasks.map(t=>\`<div class="trow"><span class="trn">\${t.name}\${t.member?\` <span style="font-size:10px;color:var(--text3)">(\${t.member})</span>`:' <span style="font-size:10px;color:var(--text3)">(全体)</span>'}</span><span class="trp" style="color:\${t.pts>0?'var(--green)':'var(--red)'}">\${t.pts>0?'+':''}\${t.pts}</span><button class="db" onclick="delSp(\${t.id})">×</button></div>\`).join('')||'<div class="et">暂无特殊任务</div>';
+}
+function addCore(){const n=document.getElementById('cname').value.trim();const p=parseInt(document.getElementById('cpts').value);if(!n||isNaN(p)||p===0){toast('请填写名称和分值');return;}S.coreTasks.push({id:Date.now(),name:n,pts:p});document.getElementById('cname').value='';document.getElementById('cpts').value='';saveData();toast('✅ 核心任务已添加');renderManage();}
+function delCore(id){S.coreTasks=S.coreTasks.filter(t=>t.id!==id);saveData();renderManage();}
+function addSpecial(){const mem=document.getElementById('smem').value;const n=document.getElementById('sname').value.trim();const p=parseInt(document.getElementById('spts').value);if(!n||isNaN(p)||p===0){toast('请填写描述和分值');return;}S.specialTasks.push({id:Date.now(),member:mem,name:n,pts:p});document.getElementById('sname').value='';document.getElementById('spts').value='';saveData();toast('⭐ 特殊任务已发布');render();}
+function delSp(id){S.specialTasks=S.specialTasks.filter(t=>t.id!==id);saveData();renderManage();render();}
+function makeStars(){const c=document.getElementById('stars');for(let i=0;i<60;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2+1;s.style.cssText=\`width:\${sz}px;height:\${sz}px;top:\${Math.random()*100}%;left:\${Math.random()*100}%;--d:\${2+Math.random()*4}s;--delay:\${-Math.random()*4}s\`;c.appendChild(s);}}
+makeStars();
+loadData();
+</script>
+</body>
+</html>
